@@ -1,9 +1,8 @@
-/// <reference path="./postcss-urlrebase.d.ts" />
 import * as parsel from 'parsel-js';
 import Processor from 'postcss/lib/processor';
 import CssSyntaxError from 'postcss/lib/css-syntax-error';
 import prefixSelector from 'postcss-prefix-selector';
-import rebaseUrl from 'postcss-urlrebase';
+import rebaseUrl from './rebase-url';
 import type { EditorStyle, TransformOptions } from './types';
 
 const cacheByWrapperSelector = new Map<

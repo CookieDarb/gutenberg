@@ -532,5 +532,46 @@ describe( 'transformStyles', () => {
 
 			expect( output ).toEqual( [ input ] );
 		} );
+
+		it( 'should not replace fragment-only references', () => {
+			const input = `.test-svg-filter { filter: url(#some-element); clip-path: url('#clip'); mask: url("#mask"); background-image: url(images/bg.png); }`;
+			const output = transformStyles( [
+				{
+					css: input,
+					baseURL:
+						'http://wp-site.local/themes/gut/css/editor-style.css',
+				},
+			] );
+			const expected =
+				'.test-svg-filter { filter: url(#some-element); clip-path: url(\'#clip\'); mask: url("#mask"); background-image: url(http://wp-site.local/themes/gut/css/images/bg.png); }';
+
+			expect( output ).toEqual( [ expected ] );
+		} );
+
+		it( 'should rewrite relative paths with fragments', () => {
+			const input = `h1 { mask-image: url(images/sprite.svg#icon); }`;
+			const output = transformStyles( [
+				{
+					css: input,
+					baseURL: 'http://wp-site.local/themes/gut/css/',
+				},
+			] );
+			const expected =
+				'h1 { mask-image: url(http://wp-site.local/themes/gut/css/images/sprite.svg#icon); }';
+
+			expect( output ).toEqual( [ expected ] );
+		} );
+
+		it( 'should not break with empty url()', () => {
+			const input = `h1 { background: url(); }`;
+			const output = transformStyles( [
+				{
+					css: input,
+					baseURL: 'http://wp-site.local/themes/gut/css/',
+				},
+			] );
+
+			expect( output ).toEqual( [ input ] );
+		} );
 	} );
 } );
